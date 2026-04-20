@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FORM ATELIER for USM — 3 Days of Design, Copenhagen 2026</title>
+<style>
+  :root {
+    --usm-white: #ffffff;
+    --usm-cod:   #0f0f0f;
+    --usm-bronco:#aca29a;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --rev-dur: 1400ms;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--usm-cod);
+    color: var(--usm-cod);
+    font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    scroll-snap-type: y mandatory;
+    overflow-y: scroll;
+    height: 100vh;
+  }
+
+  .slide {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    height: 100vh;
+    max-height: 100vh;
+    width: 100%;
+    padding: 8vh 7vw 6vh;
+    position: relative;
+    display: grid;
+    background: var(--usm-white);
+    color: var(--usm-cod);
+    overflow: hidden;
+  }
+  .slide.dark { background: #000000; color: var(--usm-white); }
+
+  .brand {
+    position: absolute;
+    top: 3.5vh; left: 7vw;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--usm-bronco);
+  }
+  .brand img { height: 20px; width: auto; display: block; }
+  .slide.dark .brand { display: none; }
+
+  .meta {
+    position: absolute;
+    top: 3.5vh; right: 7vw;
+    font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--usm-bronco);
+  }
+
+  h1 {
+    font-size: clamp(40px, 6vw, 84px);
+    font-weight: 400; line-height: 1.05; letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: clamp(26px, 3.4vw, 48px);
+    font-weight: 400; line-height: 1.1; letter-spacing: -0.015em;
+  }
+  p.body {
+    font-size: clamp(14px, 1.05vw, 17px);
+    line-height: 1.55; letter-spacing: -0.003em;
+    max-width: 56ch;
+  }
+
+  .eyebrow {
+    font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--usm-bronco); margin-bottom: .9rem;
+  }
+  .support { font-size: 12px; letter-spacing: 0.06em; color: var(--usm-bronco); }
+
+  /* text block: paragraph always sits under the title */
+  .txt { display: flex; flex-direction: column; }
+  .txt > * + * { margin-top: 1rem; }
+
+  /* placeholder */
+  .ph {
+    background: rgba(172, 162, 154, 0.08);
+    border: 1px dashed var(--usm-bronco);
+    color: var(--usm-bronco);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.2rem; text-align: center;
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    line-height: 1.6;
+    position: relative; overflow: hidden;
+    min-height: 0; min-width: 0;
+  }
+  .ph::before {
+    content: ""; position: absolute; inset: 8px;
+    border: 1px solid rgba(172,162,154,0.25); pointer-events: none;
+  }
+  .ph .tag {
+    position: absolute; top: 10px; left: 12px;
+    font-size: 9.5px; color: var(--usm-bronco); letter-spacing: 0.18em;
+  }
+  .ph .caption {
+    max-width: 32ch; font-size: 10.5px;
+    color: rgba(172, 162, 154, 0.9);
+    text-transform: none; letter-spacing: 0.02em; line-height: 1.55;
+    margin-top: 6px;
+  }
+  .ph .role { font-size: 12px; color: var(--usm-bronco); letter-spacing: 0.16em; }
+  .slide.dark .ph {
+    background: rgba(172, 162, 154, 0.06);
+    border-color: rgba(172, 162, 154, 0.55);
+  }
+
+  /* square placeholders */
+  .ph.square { aspect-ratio: 1 / 1; }
+
+  .slide-footer {
+    position: absolute;
+    bottom: 3.5vh; left: 7vw; right: 7vw;
+    display: flex; justify-content: space-between;
+    font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--usm-bronco);
+  }
+
+  .progress {
+    position: fixed; right: 22px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 14px; z-index: 20;
+  }
+  .progress a {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(172, 162, 154, 0.35);
+    display: block;
+    position: relative;
+    transition: background 600ms var(--ease), transform 600ms var(--ease), opacity 600ms var(--ease);
+  }
+  .progress a::after {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 16px; height: 16px;
+    transform: translate(-50%, -50%) scale(0.7);
+    background-image: url('usm_assets/ball-joint.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 900ms var(--ease), transform 900ms var(--ease);
+  }
+  .progress a.active {
+    background: transparent;
+    transform: scale(1);
+  }
+  .progress a.active::after {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  /* ───────── SLIDE LAYOUTS ───────── */
+
+  /* 1 — cover */
+  .slide--cover { grid-template-columns: 1fr 1fr; gap: 4vw; align-items: center; }
+  .slide--cover .copy { align-self: center; display: flex; flex-direction: column; }
+  .slide--cover .copy .sub {
+    font-size: clamp(14px, 1.1vw, 18px);
+    color: var(--usm-bronco);
+    margin-top: 1.25rem;
+    max-width: 42ch;
+  }
+  .slide--cover .copy .with {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--usm-bronco);
+    margin-top: 2.25rem;
+  }
+  .slide--cover .hero { align-self: center; overflow: visible; }
+  .slide--cover .hero-media {
+    max-height: 80vh;
+    transform: scale(1.25);
+    transform-origin: center center;
+  }
+  .slide--cover .hero-media {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    background: #000000;
+  }
+
+  /* 2 — split (one image) */
+  .slide--split { grid-template-columns: 1fr 1.25fr; gap: 4vw; align-items: center; }
+  .slide--split h2 { max-width: 16ch; }
+  .slide--split .single { height: 72vh; }
+  .slide--split .single-media {
+    width: 100%;
+    height: 72vh;
+    object-fit: contain;
+    display: block;
+    background: transparent;
+  }
+
+  /* 3 — partner (GIF on top, photo beneath, same width, aspect ratios locked)
+     GIF is 622×622 (1:1). Photo is 2022×1240 (≈1.631:1).
+     Combined height ÷ width = 1 + 1/1.631 ≈ 1.613
+     Clamp the column width so total height fits within ~80vh. */
+  .slide--partner { grid-template-columns: 1fr 1fr; gap: 4vw; align-items: center; }
+  .slide--partner .images {
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    width: min(100%, calc((80vh - 0.9rem) / 1.613));
+    margin: 0 auto;
+    align-self: center;
+  }
+  .slide--partner .images .reel,
+  .slide--partner .images .portrait {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: rgba(172,162,154,0.06);
+  }
+  .slide--partner .images .reel { aspect-ratio: 1 / 1; object-fit: cover; }
+  .slide--partner .images .portrait { aspect-ratio: 2022 / 1240; object-fit: cover; }
+
+  /* 4 — concept (one large image, text beside) */
+  .slide--concept { grid-template-columns: 1fr 1.6fr; gap: 4vw; align-items: center; }
+  .slide--concept .big { height: 78vh; }
+  .slide--concept .big-media {
+    width: 100%;
+    height: 78vh;
+    object-fit: contain;
+    display: block;
+    background: transparent;
+  }
+  /* Slower fade-in for the suspended video */
+  .slide--concept .big-media[data-r] { transition-duration: 2800ms; }
+
+  /* 5 — venue */
+  .slide--venue { grid-template-columns: 1fr 1.35fr; gap: 4vw; align-items: center; }
+  .slide--venue .left { align-self: center; }
+  .slide--venue .stages {
+    position: relative;
+    width: 100%;
+    height: 78vh;
+  }
+  .slide--venue .stages .venue-clip {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #000;
+    opacity: 0;
+    transition: opacity 1800ms var(--ease);
+  }
+  .slide--venue .stages .venue-clip.active { opacity: 1; }
+  .slide--venue .stages[data-r] { transition-duration: 2800ms; }
+
+  /* 6 — window (dark, single visual) */
+  .slide--window {
+    grid-template-columns: 1fr 1.4fr;
+    gap: 4vw;
+    align-items: center;
+  }
+  .slide--window .window-stage {
+    position: relative;
+    width: 100%;
+    height: 78vh;
+  }
+  .slide--window .window-clip {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    background: transparent;
+    opacity: 0;
+    transition: opacity 1800ms var(--ease);
+  }
+  .slide--window .window-clip.active { opacity: 1; }
+  /* Slower reveal fade-in on the stage, matching slide 4 */
+  .slide--window .window-stage[data-r] { transition-duration: 2800ms; }
+
+  /* 7 — second stop */
+  .slide--second { grid-template-columns: 1.4fr 1fr; gap: 4vw; align-items: center; }
+  .slide--second .ph { height: 72vh; }
+  .slide--second .other-media {
+    width: 100%;
+    height: 78vh;
+    object-fit: contain;
+    display: block;
+    background: transparent;
+  }
+  .slide--second .other-media[data-r] { transition-duration: 2800ms; }
+
+  /* 8 — two venues */
+  .slide--two {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 1.5rem 4vw;
+  }
+  .slide--two h2 { grid-column: 1 / -1; text-align: center; margin-top: 1vh; }
+  .slide--two .cell {
+    display: flex; flex-direction: column; gap: .6rem;
+    min-height: 0;
+    height: 100%;
+  }
+  .slide--two .cell .ph { flex: 1; min-height: 0; }
+  .slide--two .cell .two-image {
+    width: 100%;
+    height: 62vh;
+    max-height: 62vh;
+    object-fit: cover;
+    display: block;
+    flex: 0 0 auto;
+  }
+  .slide--two .cell .two-image[data-r] { transition-duration: 2200ms; }
+  .slide--two .label {
+    font-size: 12.5px; color: var(--usm-bronco);
+    letter-spacing: 0.16em; text-transform: uppercase; text-align: center;
+  }
+  .slide--two .tagline {
+    grid-column: 1 / -1; text-align: center;
+    max-width: 62ch; margin: 0 auto;
+    font-size: clamp(14px, 1.05vw, 17px); line-height: 1.55;
+  }
+
+  /* 9 — what this gets USM */
+  .slide--gets { grid-template-rows: auto 1fr auto; gap: 1.25rem; }
+  .slide--gets .head { display: flex; flex-direction: column; gap: .5rem; }
+  .slide--gets .loop { min-height: 0; }
+  .slide--gets video.loop {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #000;
+  }
+  .slide--gets video.loop[data-r] { transition-duration: 2800ms; }
+  .slide--gets .beats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3vw; }
+  .slide--gets .beat .label {
+    font-size: 10.5px; color: var(--usm-bronco);
+    letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: .55rem;
+  }
+  .slide--gets .beat p { font-size: 14px; line-height: 1.55; max-width: 36ch; }
+
+  /* 10 — thank you */
+  .slide--thanks { place-items: center; text-align: center; background: #080808; }
+  .slide--thanks .inner { display: flex; flex-direction: column; align-items: center; gap: 1.75rem; }
+  .slide--thanks .closing-visual {
+    width: min(420px, 38vw);
+    aspect-ratio: 1;
+    object-fit: contain;
+    display: block;
+    background: transparent;
+  }
+  .slide--thanks .closing-visual[data-r] { transition-duration: 2800ms; }
+  .slide--thanks h1 { letter-spacing: 0.03em; }
+  .slide--thanks .credits {
+    font-size: 12px; color: var(--usm-bronco);
+    letter-spacing: 0.22em; text-transform: uppercase;
+  }
+
+  /* ───────── REVEALS ─────────
+     Faster than before but still gentle.
+     Each element arrives on its own --d delay. */
+  [data-r] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity var(--rev-dur) var(--ease),
+      transform var(--rev-dur) var(--ease);
+    transition-delay: var(--d, 0ms);
+    will-change: opacity, transform;
+  }
+  .slide.in-view [data-r] { opacity: 1; transform: translateY(0); }
+  .slide.in-view .ph[data-r] { transition-duration: 1700ms; }
+
+  @keyframes drift {
+    0%,100% { transform: translateY(0); }
+    50%     { transform: translateY(-2px); }
+  }
+  .slide.in-view .ph[data-breathe] {
+    animation: drift 14s ease-in-out infinite 2s;
+  }
+
+  @media (max-width: 820px) {
+    .slide { padding: 10vh 6vw 8vh; }
+    .slide,
+    .slide--cover,
+    .slide--split,
+    .slide--partner,
+    .slide--concept,
+    .slide--venue,
+    .slide--second,
+    .slide--two,
+    .slide--window { grid-template-columns: 1fr; }
+    .slide--window .cuts { grid-template-columns: 1fr 1fr; }
+    .slide--gets .beats { grid-template-columns: 1fr; }
+    .slide--venue .stages { height: 60vh; }
+    .progress { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-r] { transition: opacity 350ms linear; transform: none; }
+    .slide.in-view .ph[data-breathe] { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="progress" aria-label="Slide progress">
+  <a href="#s1"></a><a href="#s2"></a><a href="#s3"></a><a href="#s4"></a><a href="#s5"></a>
+  <a href="#s6"></a><a href="#s7"></a><a href="#s8"></a><a href="#s9"></a><a href="#s10"></a>
+</nav>
+
+<!-- SLIDE 1 — COVER -->
+<section id="s1" class="slide dark slide--cover">
+  <div class="brand" data-r style="--d: 100ms"><img src="usm_assets/usm-logo.png" alt="USM" /><span>USM × FORM ATELIER</span></div>
+  <div class="meta"  data-r style="--d: 250ms">01 / 10</div>
+
+  <div class="copy">
+    <div class="eyebrow" data-r style="--d: 500ms">3 Days of Design · Copenhagen · June 2026</div>
+    <h1 data-r style="--d: 900ms">Form Atelier<br/>for USM.</h1>
+    <p class="sub" data-r style="--d: 1500ms">A sculptural installation. 3 Days of Design. Copenhagen, June 2026.</p>
+    <div class="with" data-r style="--d: 2000ms">With Quy Nguyen and Avril Nolan</div>
+  </div>
+
+  <video class="hero-media" src="usm_assets/cover-loop.mp4" autoplay loop muted playsinline preload="auto" data-r data-breathe style="--d: 1500ms"></video>
+
+  <div class="slide-footer">
+    <span></span>
+    <span data-r style="--d: 2300ms">Scroll ↓</span>
+  </div>
+</section>
+
+<!-- SLIDE 2 — WHAT PEOPLE SEE (single image) -->
+<section id="s2" class="slide slide--split">
+  <div class="brand" data-r style="--d: 100ms"><img src="usm_assets/usm-logo.png" alt="USM" /><span>USM × FORM ATELIER</span></div>
+  <div class="meta"  data-r style="--d: 250ms">02 / 10 · The Misread</div>
+
+  <div class="txt">
+    <div class="eyebrow" data-r style="--d: 450ms">What people see. What they miss.</div>
+    <h2 data-r style="--d: 750ms">USM is not just a piece of furniture. It is an intricate system.</h2>
+    <p class="body" data-r style="--d: 1400ms">Most people walk past a USM and see a credenza. A sideboard. A bar cart. What they miss is the thing that makes it USM: a kit of parts, infinitely reconfigurable, engineered to outlast the room it sits in. For Copenhagen, we want to make that legible in a single glance.</p>
+  </div>
+
+  <video class="single-media" src="usm_assets/misread-loop.mp4" autoplay loop muted playsinline preload="auto" data-r data-breathe style="--d: 1400ms"></video>
+</section>
+
+<!-- SLIDE 3 — THE PARTNER (square video + two squares) -->
+<section id="s3" class="slide slide--partner">
+  <div class="brand" data-r style="--d: 100ms"><img src="usm_assets/usm-logo.png" alt="USM" /><span>USM × FORM ATELIER</span></div>
+  <div class="meta"  data-r style="--d: 250ms">03 / 10 · The Partner</div>
+
+  <div class="images">
+    <img class="reel" src="usm_assets/form-atelier-reel.gif" alt="Form Atelier floating-chair reel" data-r data-breathe style="--d: 1400ms" />
+    <img class="portrait" src="usm_assets/form-atelier-portrait.jpg" alt="Quy Nguyen and Avril Nolan" data-r data-breathe style="--d: 1550ms" />
+  </div>
+
+  <div class="txt">
+    <div class="eyebrow" data-r style="--d: 450ms">The Partner</div>
+    <h2 data-r style="--d: 750ms">Form Atelier, and a reel<br/>that broke containment.</h2>
+    <p class="body" data-r style="--d: 1400ms">Quy Nguyen and Avril Nolan run Form Atelier out of Tribeca. Their exploded-view work turns objects into anatomy lessons. One reel, a single floating chair, crossed two million views. Their average post gets 1,700. The technique travels. Something about seeing a familiar object come apart in mid-air holds people still.</p>
+    <p class="support" data-r style="--d: 2100ms">Previous USM collaborators. Trusted on execution.</p>
+  </div>
+</section>
+
+<!-- SLIDE 4 — THE CONCEPT (one large image) -->
+<section id="s4" class="slide slide--concept">
+  <div class="brand" data-r style="--d: 100ms"><img src="usm_assets/usm-logo.png" alt="USM" /><span>USM × FORM ATELIER</span></div>
+  <div class="meta"  data-r style="--d: 250ms">04 / 10 · The Concept</div>
+
+  <div class="txt">
+    <div class="eyebrow" data-r style="--d: 450ms">The Concept</div>
+    <h2 data-r style="--d: 750ms">Every part, suspended.</h2>
+    <p class="body" data-r style="--d: 1400ms">We take a series of USM units and lift them apart. Panels, connectors, the spherical ball joint that holds the system together. Each component hangs on near-invisible wire. Lit from above, shadows become part of the work. Quy has proposed weaving in small hanging objects alongside the furniture, stones or found materials, resting where a desktop or shelf would be. The installation reads as sculpture, not display.</p>
+  </div>
+
+  <video class="big-media" src="usm_assets/suspended-loop.mp4" autoplay muted playsinline preload="auto" data-r data-breathe style="--d: 1400ms"></video>
+</section>
+
+<!-- SLIDE 5 — THE VENUE -->
+<section id="s5" class="slide slide--venue">
+  <div class="brand" data-r style="--d: 100ms"><img src="usm_assets/usm-logo.png" alt="USM" /><span>USM × FORM ATELIER</span></div>
+  <div class="meta"  data-r style="--d: 250ms">05 / 10 · The Venue</div>
+
+  <div class="left txt">
+    <div class="eyebrow" data-r style="--d: 450ms">The Venue</div>
+    <h2 data-r style="--d: 750ms">The Listening Room,<br/>Copenhagen.</h2>
+    <p class="body" data-r style="--d: 1400ms">Floor 2 hosts a series of exploded USM pieces, suspended from the ceiling across the room. On the floor below, a functioning 2×2 USM unit holds a turntable and gear. Speakers, lounge seating, sound-dampening wall screens. Visitors sit inside a working listening environment while its own components float overhead. The room is both the instrument and the exhibit.</p>
+  </div>
+
+  <div class="stages" data-r data-breathe style="--d: 1400ms">
+    <video class="venue-clip" src="usm_assets/venue-1.mp4" muted playsinline preload="auto" data-idx="0"></video>
+    <video class="venue-clip" src="usm_assets/venue-2.mp4" muted playsinline preload="auto" data-idx="1"></video>
+    <video class="venue-clip" src="usm_assets/venue-3.mp4" muted playsinline preload="auto" data-idx="2"></video>
+    <video class="venue-clip" src="usm_assets/venue-4.mp4" muted playsinline preload="auto" data-idx="3"></video>
+  </div>
+</section>
+
+<!-- SLIDE 6 — THE WINDOW (square cuts) -->
+<section id="s6" class="slide dark slide--window">
+  <div class="brand" data-r style="--d: 100ms"><img src="usm_assets/usm-logo.png" alt="USM" /><span>USM × FORM ATELIER</span></div>
+  <div class="meta"  data-r style="--d: 250ms">06 / 10 · The Window</div>
+
+  <div class="txt">
+    <div class="eyebrow" data-r style="--d: 450ms">The Window</div>
+    <h2 data-r style="--d: 750ms">For everyone who never walks inside.</h2>
+    <p class="body" data-r style="--d: 1400ms">The Listening Room's windows face the street. From the sidewalk, passersby see USM units coming apart in mid-air. No signage. No copy. The sculptures do the talking, and anyone who stops has already understood: this is a system, not an object. Three seconds through glass.</p>
+  </div>
+
+  <div class="window-stage" data-r data-breathe style="--d: 1400ms">
+    <video class="window-clip" src="usm_assets/window-1.mp4" muted playsinline preload="auto" data-idx="0"></video>
+    <video class="window-clip" src="usm_assets/window-2.mp4" muted playsinline preload="auto" data-idx="1"></video>
+    <video class="window-clip" src="usm_assets/window-3.mp4" muted playsinline preload="auto" data-idx="2"></video>
+    <video class="window-clip" src="usm_assets/window-4.mp4" muted playsinline preload="auto" data-idx="3"></video>
+  </div>
+</section>
+
+<!-- SLIDE 7 — THE SECOND STOP -->
+<section id="s7" class="slide slide--second">
+  <div class="brand" data-r style="--d: 100ms"><img src="usm_assets/usm-logo.png" alt="USM" /><span>USM × FORM ATELIER</span></div>
+  <div class="meta"  data-r style="--d: 250ms">07 / 10 · The Second Stop</div>
+
+  <video class="other-media" src="usm_assets/other-circle-loop.mp4" autoplay muted playsinline loop preload="auto" data-r data-breathe style="--d: 1400ms"></video>
+
+  <div class="txt">
+    <div class="eyebrow" data-r style="--d: 450ms">Other Circle</div>
+    <h2 data-r style="--d: 750ms">One piece.<br/>Same story.<br/>New audience.</h2>
+    <p class="body" data-r style="--d: 1400ms">Other Circle, a fashion-native team new to the furniture world, shows at Three Days of Design a short walk from the Listening Room. We place a single exploded USM piece inside their activation as a guest, not a takeover. Their audience, our system, one shared weekend. Visitors bounce between the two venues and the exploded-view concept gets two readings at two scales in two creative worlds.</p>
+  </div>
+</section>
+
+<!-- SLIDE 8 — TWO VENUES, ONE STORY -->
+<section id="s8" class="slide slide--two">
+  <div class="brand" data-r style="--d: 100ms"><img src="usm_assets/usm-logo.png" alt="USM" /><span>USM × FORM ATELIER</span></div>
+  <div class="meta"  data-r style="--d: 250ms">08 / 10 · Two Venues</div>
+
+  <h2 data-r style="--d: 500ms">Why both.</h2>
+
+  <div class="cell">
+    <img class="two-image" src="usm_assets/two-listening.png" alt="The Listening Room, Copenhagen" data-r data-breathe style="--d: 900ms" />
+    <div class="label" data-r style="--d: 1050ms">A room you inhabit.</div>
+  </div>
+
+  <div class="cell">
+    <img class="two-image" src="usm_assets/two-othercircle.jpg" alt="Other Circle — suspended piece" data-r data-breathe style="--d: 1250ms" />
+    <div class="label" data-r style="--d: 1400ms">A room you visit.</div>
+  </div>
+
+  <p class="tagline" data-r style="--d: 1800ms">Copenhagen gets two rooms — one to inhabit, one to pay attention to. The walk between them does the rest.</p>
+</section>
+
+<!-- SLIDE 9 — WHAT THIS GETS USM -->
+<section id="s9" class="slide slide--gets">
+  <div class="brand" data-r style="--d: 100ms"><img src="usm_assets/usm-logo.png" alt="USM" /><span>USM × FORM ATELIER</span></div>
+  <div class="meta"  data-r style="--d: 250ms">09 / 10 · The Return</div>
+
+  <div class="head">
+    <div class="eyebrow" data-r style="--d: 450ms">The Return</div>
+    <h2 data-r style="--d: 750ms">What this gets USM.</h2>
+  </div>
+
+  <video class="loop" src="usm_assets/gets-loop.mp4" autoplay muted playsinline loop preload="auto" data-r data-breathe style="--d: 1400ms"></video>
+
+  <div class="beats">
+    <div class="beat" data-r style="--d: 1800ms">
+      <div class="label">In person</div>
+      <p>A gallery that stops people at the window. A series of pieces. A series of chances to understand what USM actually is.</p>
+    </div>
+    <div class="beat" data-r style="--d: 2200ms">
+      <div class="label">On camera</div>
+      <p>Exploded-view content is the rare format that travels on Instagram without losing the plot. Form Atelier proved the ceiling with a chair. We are doing it with the whole system.</p>
+    </div>
+    <div class="beat" data-r style="--d: 2600ms">
+      <div class="label">In the room</div>
+      <p>Every brand conversation after Copenhagen has a reference point. The pieces that came apart.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 10 — THANK YOU -->
+<section id="s10" class="slide dark slide--thanks">
+  <div class="brand" data-r style="--d: 100ms"><img src="usm_assets/usm-logo.png" alt="USM" /><span>USM × FORM ATELIER</span></div>
+  <div class="meta"  data-r style="--d: 250ms">10 / 10</div>
+
+  <div class="inner">
+    <video class="closing-visual" src="usm_assets/thanks-loop.mp4" autoplay muted playsinline loop preload="auto" data-r data-breathe style="--d: 1200ms"></video>
+    <h1 data-r style="--d: 400ms">THANK YOU.</h1>
+    <div class="credits" data-r style="--d: 1200ms">Quy Nguyen · Avril Nolan · USM · Copenhagen · June 2026</div>
+  </div>
+</section>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dots = Array.from(document.querySelectorAll('.progress a'));
+  let index = 0;
+
+  // Title loop plays a touch faster
+  const titleVideo = document.querySelector('.slide--cover .hero-media');
+  if (titleVideo) {
+    const setRate = () => { titleVideo.playbackRate = 1.35; };
+    titleVideo.addEventListener('loadedmetadata', setRate);
+    titleVideo.addEventListener('play', setRate);
+    setRate();
+  }
+
+  // "The Listening Room" — 4 clips cycle as a single-frame slideshow with elegant fades
+  const venueClips = Array.from(document.querySelectorAll('.slide--venue .venue-clip'));
+  const venueSlide = document.querySelector('#s5');
+  if (venueClips.length === 4 && venueSlide) {
+    const V_RATE = 0.75;
+    const V_FADE_MS = 1800;
+    const V_GAP_MS = 300;
+
+    let vCurrentIdx = 0;
+    let vCycling = false;
+    let vPending = null;
+
+    venueClips.forEach((clip) => {
+      const setRate = () => { clip.playbackRate = V_RATE; };
+      clip.addEventListener('loadedmetadata', setRate);
+      clip.addEventListener('play', setRate);
+      setRate();
+
+      // Pre-trigger fade-out so motion is still visible during the fade
+      clip.addEventListener('timeupdate', () => {
+        if (!vCycling) return;
+        if (!clip.classList.contains('active')) return;
+        if (!isFinite(clip.duration)) return;
+        const remaining = clip.duration - clip.currentTime;
+        const fadeThreshold = (V_FADE_MS / 1000) * (clip.playbackRate || 1);
+        if (remaining <= fadeThreshold) {
+          clip.classList.remove('active');
+        }
+      });
+
+      clip.addEventListener('ended', () => {
+        if (!vCycling) return;
+        const nextIdx = (vCurrentIdx + 1) % venueClips.length;
+        if (vPending) clearTimeout(vPending);
+        vPending = setTimeout(() => {
+          if (!vCycling) return;
+          try { clip.pause(); clip.currentTime = 0; } catch (_) {}
+          vCurrentIdx = nextIdx;
+          showVenueClip(vCurrentIdx);
+        }, V_GAP_MS);
+      });
+    });
+
+    const showVenueClip = (i) => {
+      const clip = venueClips[i];
+      clip.classList.add('active');
+      clip.currentTime = 0;
+      clip.playbackRate = V_RATE;
+      clip.play().catch(() => {});
+    };
+    const hideVenueClip = (clip) => {
+      clip.classList.remove('active');
+      try { clip.pause(); clip.currentTime = 0; } catch (_) {}
+    };
+
+    const startVenueCycle = () => {
+      if (vCycling) return;
+      vCycling = true;
+      vCurrentIdx = 0;
+      showVenueClip(0);
+    };
+    const stopVenueCycle = () => {
+      vCycling = false;
+      if (vPending) { clearTimeout(vPending); vPending = null; }
+      venueClips.forEach(hideVenueClip);
+    };
+
+    const venueObserver = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting && e.intersectionRatio > 0.5) {
+          // Sync start with the stage reveal (1400ms)
+          setTimeout(startVenueCycle, 1400);
+        } else if (!e.isIntersecting) {
+          stopVenueCycle();
+        }
+      });
+    }, { threshold: [0, 0.5] });
+    venueObserver.observe(venueSlide);
+  }
+
+  // "For everyone who never walks inside." — 4 clips cycle with elegant fade in/out
+  const windowClips = Array.from(document.querySelectorAll('.slide--window .window-clip'));
+  const windowSlide = document.querySelector('#s6');
+  if (windowClips.length === 4 && windowSlide) {
+    const W_RATE = 0.85;
+    const W_FADE_MS = 1800;
+    const W_GAP_MS = 300;
+
+    let wCurrentIdx = 0;
+    let wCycling = false;
+    let wPending = null;
+
+    windowClips.forEach((clip) => {
+      const setRate = () => { clip.playbackRate = W_RATE; };
+      clip.addEventListener('loadedmetadata', setRate);
+      clip.addEventListener('play', setRate);
+      setRate();
+
+      // Pre-trigger fade-out so motion is still visible during the fade
+      clip.addEventListener('timeupdate', () => {
+        if (!wCycling) return;
+        if (!clip.classList.contains('active')) return;
+        if (!isFinite(clip.duration)) return;
+        const remaining = clip.duration - clip.currentTime;
+        const fadeThreshold = (W_FADE_MS / 1000) * (clip.playbackRate || 1);
+        if (remaining <= fadeThreshold) {
+          clip.classList.remove('active');
+        }
+      });
+
+      clip.addEventListener('ended', () => {
+        if (!wCycling) return;
+        const nextIdx = (wCurrentIdx + 1) % windowClips.length;
+        if (wPending) clearTimeout(wPending);
+        wPending = setTimeout(() => {
+          if (!wCycling) return;
+          try { clip.pause(); clip.currentTime = 0; } catch (_) {}
+          wCurrentIdx = nextIdx;
+          showWindowClip(wCurrentIdx);
+        }, W_GAP_MS);
+      });
+    });
+
+    const showWindowClip = (i) => {
+      const clip = windowClips[i];
+      clip.classList.add('active');
+      clip.currentTime = 0;
+      clip.playbackRate = W_RATE;
+      clip.play().catch(() => {});
+    };
+    const hideWindowClip = (clip) => {
+      clip.classList.remove('active');
+      try { clip.pause(); clip.currentTime = 0; } catch (_) {}
+    };
+
+    const startWindowCycle = () => {
+      if (wCycling) return;
+      wCycling = true;
+      wCurrentIdx = 0;
+      showWindowClip(0);
+    };
+    const stopWindowCycle = () => {
+      wCycling = false;
+      if (wPending) { clearTimeout(wPending); wPending = null; }
+      windowClips.forEach(hideWindowClip);
+    };
+
+    const windowObserver = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting && e.intersectionRatio > 0.5) {
+          // Sync start with the stage reveal (1400ms)
+          setTimeout(startWindowCycle, 1400);
+        } else if (!e.isIntersecting) {
+          stopWindowCycle();
+        }
+      });
+    }, { threshold: [0, 0.5] });
+    windowObserver.observe(windowSlide);
+  }
+
+  // "Every part, suspended." — always forward, fade out between loops
+  const suspendedVideo = document.querySelector('.slide--concept .big-media');
+  if (suspendedVideo) {
+    const setSuspendedRate = () => { suspendedVideo.playbackRate = 0.8; };
+    suspendedVideo.addEventListener('loadedmetadata', setSuspendedRate);
+    suspendedVideo.addEventListener('play', setSuspendedRate);
+    setSuspendedRate();
+    const FADE_MS = 1500;
+    suspendedVideo.addEventListener('ended', () => {
+      suspendedVideo.style.transition = `opacity ${FADE_MS}ms var(--ease)`;
+      suspendedVideo.style.opacity = '0';
+      setTimeout(() => {
+        suspendedVideo.currentTime = 0;
+        suspendedVideo.play();
+        suspendedVideo.style.opacity = '1';
+        // Clear inline overrides once the fade-in completes so data-r rules resume
+        setTimeout(() => {
+          suspendedVideo.style.transition = '';
+          suspendedVideo.style.opacity = '';
+        }, FADE_MS + 50);
+      }, FADE_MS);
+    });
+  }
+
+  function goTo(i) {
+    index = Math.max(0, Math.min(slides.length - 1, i));
+    slides[index].scrollIntoView({ behavior: 'smooth' });
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); goTo(index + 1); }
+    if (['ArrowUp', 'PageUp'].includes(e.key))          { e.preventDefault(); goTo(index - 1); }
+    if (e.key === 'Home')                                { e.preventDefault(); goTo(0); }
+    if (e.key === 'End')                                 { e.preventDefault(); goTo(slides.length - 1); }
+  });
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting && e.intersectionRatio > 0.5) {
+        e.target.classList.add('in-view');
+        const i = slides.indexOf(e.target);
+        index = i;
+        dots.forEach((d, di) => d.classList.toggle('active', di === i));
+      }
+    });
+  }, { threshold: [0, 0.25, 0.5, 0.8] });
+
+  slides.forEach((s) => io.observe(s));
+
+  // Replay reveals when returning to a slide
+  const reset = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (!e.isIntersecting) e.target.classList.remove('in-view'); });
+  }, { threshold: 0 });
+  slides.forEach((s) => reset.observe(s));
+</script>
+</body>
+</html>
